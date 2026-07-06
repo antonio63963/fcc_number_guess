@@ -2,12 +2,12 @@
 
 PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 
-RANDOM_NUM=$(( (RANDOM % 1000) + 1))
+SECRET_NUMBER=$(( (RANDOM % 1000) + 1))
 
 USER_NAME=""
 USER_ID=""
 USER_NUMBER=""
-GUESS_COUNT=0
+NUMBER_OF_GUESSES=0
 
 INPUT_USER() {
   echo "Enter your username:"
@@ -48,21 +48,22 @@ INPUT_NUMBER() {
       echo "That is not an integer, guess again:"
       INPUT_NUMBER
     else
-      if [[ $INPUT_NUM < $RANDOM_NUM ]]
+      if [[ $INPUT_NUM < $SECRET_NUMBER ]]
         then
           echo "It's higher than that, guess again:"
           USER_NUMBER=$INPUT_NUM
-          (( $GUESS_COUNT++ ))
+          (( NUMBER_OF_GUESSES++ ))
           INPUT_NUMBER
-      elif [[ $INPUT_NUM > $RANDOM_NUM ]]
+      elif [[ $INPUT_NUM > $SECRET_NUMBER ]]
         then 
           echo "It's lower than that, guess again:"
           USER_NUMBER=$INPUT_NUM
-          (( $GUESS_COUNT++ ))
+          (( NUMBER_OF_GUESSES++ ))
           INPUT_NUMBER
       else
-        echo "You guessed it in $GUESS_COUNT tries. The secret number was $RANDOM_NUMBER. Nice job!"
-        INSERT_GAME_RESULT=$($PSQL "INSERT INTO games(user_id, guesses) VALUES($USER_ID, $GUESS_COUNT)")
+        (( NUMBER_OF_GUESSES++ ))
+        echo "You guessed it in $NUMBER_OF_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
+        INSERT_GAME_RESULT=$($PSQL "INSERT INTO games(user_id, guesses) VALUES($USER_ID, $NUMBER_OF_GUESSES)")
       fi  
   fi    
 
