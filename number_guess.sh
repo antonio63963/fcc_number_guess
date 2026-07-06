@@ -7,6 +7,7 @@ RANDOM_NUM=$(( (RANDOM % 1000) + 1))
 USER_NAME=""
 USER_ID=""
 USER_NUMBER=""
+GUESS_COUNT=0
 
 INPUT_USER() {
   echo "Enter your username:"
@@ -41,21 +42,27 @@ INPUT_NUMBER() {
   fi  
   read INPUT_NUM
 
-  if [[ -z $INPUT_NUM ]]
+  if [[ -z $INPUT_NUM || ! $INPUT_NUM =~ ^[0-9]+$ ]]
     then
       USER_NUMBER=""
+      echo "That is not an integer, guess again:"
       INPUT_NUMBER
     else
       if [[ $INPUT_NUM < $RANDOM_NUM ]]
         then
           echo "It's higher than that, guess again:"
           USER_NUMBER=$INPUT_NUM
+          (( $GUESS_COUNT++ ))
           INPUT_NUMBER
       elif [[ $INPUT_NUM > $RANDOM_NUM ]]
         then 
           echo "It's lower than that, guess again:"
           USER_NUMBER=$INPUT_NUM
+          (( $GUESS_COUNT++ ))
           INPUT_NUMBER
+      else
+        echo "You guessed it in $GUESS_COUNT tries. The secret number was $RANDOM_NUMBER. Nice job!"
+        INSERT_GAME_RESULT=$($PSQL "INSERT INTO games(user_id, guesses) VALUES($USER_ID, $GUESS_COUNT)")
       fi  
   fi    
 
