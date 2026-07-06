@@ -26,7 +26,7 @@ INPUT_USER() {
           USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USER_NAME'")
         else
           GAMES_DATA=$($PSQL "SELECT COUNT(*) AS games_played, MIN(guesses) AS best_game FROM games WHERE user_id=$USER_ID")
-          echo $GAMES_DATA | while IFS='|' read -r GAMES_PLAYED BEST_GAME
+          echo "$GAMES_DATA" | while IFS='|' read -r GAMES_PLAYED BEST_GAME
             do
               echo "Welcome back, $USER_NAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 
@@ -48,13 +48,13 @@ INPUT_NUMBER() {
       echo "That is not an integer, guess again:"
       INPUT_NUMBER
     else
-      if [[ $INPUT_NUM < $SECRET_NUMBER ]]
+      if [[ $INPUT_NUM -lt $SECRET_NUMBER ]]
         then
           echo "It's higher than that, guess again:"
           USER_NUMBER=$INPUT_NUM
           (( NUMBER_OF_GUESSES++ ))
           INPUT_NUMBER
-      elif [[ $INPUT_NUM > $SECRET_NUMBER ]]
+      elif [[ $INPUT_NUM -gt $SECRET_NUMBER ]]
         then 
           echo "It's lower than that, guess again:"
           USER_NUMBER=$INPUT_NUM
